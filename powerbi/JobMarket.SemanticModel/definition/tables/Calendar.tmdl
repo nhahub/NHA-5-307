@@ -1,0 +1,161 @@
+/// Continuous date table from the first to the last posting date.
+table Calendar
+	lineageTag: 8d284513-1351-5187-8032-4c9350cac66e
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: c328a262-9820-517b-97a7-b302b567fb99
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		lineageTag: 3e70dfba-428d-5130-aa0c-592e49404f93
+		summarizeBy: none
+		sourceColumn: Date Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b1dce0b-2b05-5987-969e-ad7d7542ecd7
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		lineageTag: 2a8b2c0d-3d69-58f8-bff4-023069e04b11
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: ea00bc2c-cc80-5310-a318-be7cb50b07b7
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 83980e6f-86ca-5edd-a131-7f27456de068
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year-Month
+		dataType: string
+		lineageTag: d0b0872f-d708-5fc6-9f09-fd1ac891a3f9
+		summarizeBy: none
+		sourceColumn: Year-Month
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Short month label such as Nov 26 (sorted chronologically).
+	column 'Month Label'
+		dataType: string
+		lineageTag: d271f7e1-2a1a-5687-b87b-fe183133f7d4
+		summarizeBy: none
+		sourceColumn: Month Label
+		sortByColumn: 'Month Start'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: d34e1342-e55c-5fb9-a226-8dfd3bea3f88
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ad1feb21-5ee8-532e-8625-404a1e7cba9c
+		summarizeBy: none
+		sourceColumn: Week Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Weekday
+		dataType: string
+		lineageTag: 32e4bf40-fdf5-5e83-91fe-2424dafbcdb8
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		lineageTag: 2452f50c-ec9a-5a23-aa99-644866e0a5be
+		summarizeBy: none
+		sourceColumn: Weekday Number
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Days between this date and the latest posting date (0 = latest day).
+	column 'Days Ago'
+		dataType: int64
+		formatString: 0
+		lineageTag: ac05b44e-9763-56a5-98b0-cc359c87d09c
+		summarizeBy: none
+		sourceColumn: Days Ago
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = Source{[Schema = "gold", Item = "dim_date"]}[Data],
+				    DaysOnly = Table.SelectColumns(Raw, {"full_date"}, MissingField.UseNull),
+				    DaysTyped = Table.TransformColumnTypes(DaysOnly, {{"full_date", type date}}),
+				    MinDate = List.Min(DaysTyped[full_date]),
+				    MaxDate = List.Max(DaysTyped[full_date]),
+				    StartDate = if MinDate = null then Date.AddDays(Date.From(DateTime.LocalNow()), -29) else MinDate,
+				    EndDate = if MaxDate = null then Date.From(DateTime.LocalNow()) else MaxDate,
+				    DateList = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    AsTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    DateTyped = Table.TransformColumnTypes(AsTable, {{"Date", type date}}),
+				    WithKey = Table.AddColumn(DateTyped, "Date Key", each Date.Year([Date]) * 10000 + Date.Month([Date]) * 100 + Date.Day([Date]), Int64.Type),
+				    WithYear = Table.AddColumn(WithKey, "Year", each Date.Year([Date]), Int64.Type),
+				    WithMonthNo = Table.AddColumn(WithYear, "Month Number", each Date.Month([Date]), Int64.Type),
+				    WithMonth = Table.AddColumn(WithMonthNo, "Month", each Date.ToText([Date], [Format = "MMM", Culture = "en-US"]), type text),
+				    WithMonthStart = Table.AddColumn(WithMonth, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    WithYearMonth = Table.AddColumn(WithMonthStart, "Year-Month", each Date.ToText([Date], [Format = "yyyy-MM", Culture = "en-US"]), type text),
+				    WithMonthLabel = Table.AddColumn(WithYearMonth, "Month Label", each Date.ToText([Date], [Format = "MMM yy", Culture = "en-US"]), type text),
+				    WithQuarter = Table.AddColumn(WithMonthLabel, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    WithWeekStart = Table.AddColumn(WithQuarter, "Week Start", each Date.StartOfWeek([Date], Day.Monday), type date),
+				    WithWeekday = Table.AddColumn(WithWeekStart, "Weekday", each Date.ToText([Date], [Format = "ddd", Culture = "en-US"]), type text),
+				    WithWeekdayNo = Table.AddColumn(WithWeekday, "Weekday Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    WithDaysAgo = Table.AddColumn(WithWeekdayNo, "Days Ago", each Duration.Days(MaxDate - [Date]), Int64.Type)
+				in
+				    WithDaysAgo
+
+	annotation PBI_ResultType = Table
+

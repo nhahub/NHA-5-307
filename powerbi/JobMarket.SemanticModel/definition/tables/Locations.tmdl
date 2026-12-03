@@ -1,0 +1,101 @@
+/// Where the job is (gold.dim_location).
+table Locations
+	lineageTag: cd0b730b-3a5e-5197-8aa6-3120c6fbf758
+
+	column 'Location Key'
+		dataType: int64
+		isHidden
+		lineageTag: 469d7aed-2e4b-526f-ab17-2e8f5d4b83e2
+		summarizeBy: none
+		sourceColumn: Location Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 7ca26e36-c646-5fe8-bb68-dabcbe8cfcaf
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Governorate for Egypt (Cairo, Giza ...; cities and spelling variants are folded into their governorate), state / city region elsewhere.
+	column Region
+		dataType: string
+		lineageTag: 60607d68-f808-581d-ac5d-086d5ad353e2
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column District
+		dataType: string
+		lineageTag: c53ff296-903b-593d-94f5-9459336020c3
+		summarizeBy: none
+		sourceColumn: District
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Egypt grouped into Greater Cairo, Alexandria & North Coast, Nile Delta, Canal / Sinai / Red Sea, Upper Egypt.
+	column Area
+		dataType: string
+		lineageTag: f442a740-d8aa-5c1e-8704-7cbe8814cbba
+		summarizeBy: none
+		sourceColumn: Area
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Approximate governorate centre (schematic map only).
+	column Latitude
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 0785bafa-fcde-5c8c-bd76-e29818ffdbed
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Approximate governorate centre (schematic map only).
+	column Longitude
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: c93e511a-7ab3-509c-9055-f601961c7460
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Locations = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = Source{[Schema = "gold", Item = "dim_location"]}[Data],
+				    Aliases = [Qalubia = "Qalyubia", Qalyub = "Qalyubia", #"Obour City" = "Qalyubia", #"Al Obour" = "Qalyubia", #"Shubra El Kheima" = "Qalyubia", Banha = "Qalyubia", Khanka = "Qalyubia", Monufya = "Monufia", Menofia = "Monufia", #"Alsadat City" = "Monufia", #"Sadat City" = "Monufia", #"Shibin El Kom" = "Monufia", Asyut = "Assiut", #"Mersa Matruh" = "Matruh", #"Marsa Matrouh" = "Matruh", #"Marsa Matruh" = "Matruh", #"North Coast" = "Matruh", #"El Alamein" = "Matruh", #"New Alamein" = "Matruh", #"Sidi Abdel Rahman" = "Matruh", #"New Cairo" = "Cairo", #"Greater Cairo" = "Cairo", Badr = "Cairo", #"Badr City" = "Cairo", #"Nasr City" = "Cairo", Maadi = "Cairo", Heliopolis = "Cairo", #"Shorouk City" = "Cairo", #"El Shorouk" = "Cairo", #"New Capital" = "Cairo", #"Administrative Capital" = "Cairo", #"New Administrative Capital" = "Cairo", Mokattam = "Cairo", #"Rehab City" = "Cairo", Madinaty = "Cairo", #"15th of May City" = "Cairo", #"Sheikh Zayed City" = "Giza", #"Sheikh Zayed" = "Giza", #"6th of October City" = "Giza", #"6th of October" = "Giza", October = "Giza", #"6 October" = "Giza", #"Smart Village" = "Giza", Dokki = "Giza", Mohandessin = "Giza", Haram = "Giza", #"Borg El Arab" = "Alexandria", #"Borg Al Arab" = "Alexandria", #"Burj Al Arab" = "Alexandria", Mansoura = "Dakahlia", Tanta = "Gharbia", Mahalla = "Gharbia", #"El Mahalla El Kubra" = "Gharbia", Zagazig = "Sharqia", #"10th of Ramadan City" = "Sharqia", #"10th of Ramadan" = "Sharqia", Damanhour = "Beheira", #"Kafr Elsheikh" = "Kafr El Sheikh", Hurghada = "Red Sea", Safaga = "Red Sea", #"Marsa Alam" = "Red Sea", #"El Gouna" = "Red Sea", #"Sharm El Sheikh" = "South Sinai", #"Sharm El-Sheikh" = "South Sinai", Dahab = "South Sinai", #"Ain Sokhna" = "Suez", #"Ain Al Sokhna" = "Suez", #"Al Sokhna" = "Suez", Arish = "North Sinai", #"El Arish" = "North Sinai", Kharga = "New Valley", Faiyum = "Fayoum", #"Beni Sweif" = "Beni Suef", #"Bani Suef" = "Beni Suef", Minia = "Minya", #"Port Fouad" = "Port Said", #"Port Said City" = "Port Said", Asyout = "Assiut", #"أخرى" = "Unknown"],
+				    Coordinates = [Cairo = {30.05, 31.4}, Giza = {29.82, 30.95}, Qalyubia = {30.4, 31.28}, Alexandria = {31.2, 29.92}, Matruh = {31.0, 27.25}, Beheira = {30.9, 30.4}, #"Kafr El Sheikh" = {31.11, 30.94}, Dakahlia = {31.05, 31.38}, Damietta = {31.42, 31.82}, #"Port Said" = {31.27, 32.3}, Gharbia = {30.79, 31.0}, Monufia = {30.55, 30.95}, Sharqia = {30.59, 31.55}, Ismailia = {30.6, 32.27}, Suez = {29.97, 32.55}, #"North Sinai" = {31.0, 33.8}, #"South Sinai" = {28.5, 33.9}, #"Red Sea" = {26.8, 33.8}, Fayoum = {29.35, 30.75}, #"Beni Suef" = {29.0, 31.15}, Minya = {28.11, 30.75}, Assiut = {27.18, 31.18}, Sohag = {26.56, 31.69}, Qena = {26.16, 32.72}, Luxor = {25.69, 32.64}, Aswan = {24.09, 32.9}, #"New Valley" = {25.45, 30.55}],
+				    Selected = Table.SelectColumns(Raw, {"location_key", "country", "region", "district"}, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Selected, {{"location_key", Int64.Type}, {"country", type text}, {"region", type text}, {"district", type text}}),
+				    WithRegion = Table.AddColumn(Typed, "region_clean", each if [region] = null or Text.Trim([region]) = "" then "Unknown" else Record.FieldOrDefault(Aliases, Text.Trim([region]), Text.Trim([region])), type text),
+				    WithLatitude = Table.AddColumn(WithRegion, "latitude", each if [country] = "Egypt" then Record.FieldOrDefault(Coordinates, [region_clean], {null, null}){0} else null, type number),
+				    WithLongitude = Table.AddColumn(WithLatitude, "longitude", each if [country] = "Egypt" then Record.FieldOrDefault(Coordinates, [region_clean], {null, null}){1} else null, type number),
+				    WithArea = Table.AddColumn(WithLongitude, "area", each if [country] = "Unknown" then "Unknown"
+				            else if [country] <> "Egypt" then "International"
+				            else if [region_clean] = "Remote" then "Remote"
+				            else if List.Contains({"Cairo", "Giza", "Qalyubia"}, [region_clean]) then "Greater Cairo"
+				            else if List.Contains({"Alexandria", "Matruh"}, [region_clean]) then "Alexandria & North Coast"
+				            else if List.Contains({"Dakahlia", "Gharbia", "Sharqia", "Beheira", "Monufia", "Damietta", "Kafr El Sheikh"}, [region_clean]) then "Nile Delta"
+				            else if List.Contains({"Suez", "Port Said", "Ismailia", "North Sinai", "South Sinai", "Red Sea"}, [region_clean]) then "Canal, Sinai & Red Sea"
+				            else if List.Contains({"Fayoum", "Beni Suef", "Minya", "Assiut", "Sohag", "Qena", "Luxor", "Aswan", "New Valley"}, [region_clean]) then "Upper Egypt"
+				            else if [region_clean] = "Unknown" then "Unknown"
+				            else "Other Egypt", type text),
+				    Final = Table.SelectColumns(WithArea, {"location_key", "country", "region_clean", "district", "area", "latitude", "longitude"}),
+				    Renamed = Table.RenameColumns(Final, {{"location_key", "Location Key"}, {"country", "Country"}, {"region_clean", "Region"}, {"district", "District"}, {"area", "Area"}, {"latitude", "Latitude"}, {"longitude", "Longitude"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

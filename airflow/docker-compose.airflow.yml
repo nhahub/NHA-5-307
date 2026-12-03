@@ -1,0 +1,38 @@
+# Optional: run the pipeline on a schedule with Apache Airflow.
+#
+#   docker compose -f docker-compose.yml -f airflow/docker-compose.airflow.yml up -d --build
+#   open http://localhost:8080   (user: admin, password: docker exec jobmarket-airflow cat /opt/airflow/standalone_admin_password.txt)
+#
+# Airflow runs in Linux, so it cannot use Windows authentication: put SQLSERVER_USER and SQLSERVER_PASSWORD in .env
+# (a SQL login with rights on JobMarketDW) and enable TCP/IP for SQL Server. MinIO is reached by its container name.
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    container_name: jobmarket-airflow
+    depends_on:
+      - minio
+    env_file:
+      - .env
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_SECURE: "false"
+      SQLSERVER_SERVER: ${AIRFLOW_SQLSERVER_SERVER:-host.docker.internal,1433}
+      SQLSERVER_CONN_STR: ""
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/airflow/dags
+      AIRFLOW__WEBSERVER__WARN_DEPLOYMENT_EXPOSURE: "false"
+      PROJECT_DIR: /opt/project
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/opt/project
+      - airflow-home:/opt/airflow
+    restart: unless-stopped
+
+volumes:
+  airflow-home:

@@ -1,0 +1,196 @@
+/// One row per job posting (gold.fact_jobs).
+table Jobs
+	lineageTag: 86c47191-5b2e-58f5-9c3b-dd3fca7c15c9
+
+	column 'Job ID'
+		dataType: string
+		lineageTag: 7addef73-039d-5a88-84d0-6895e4abf410
+		summarizeBy: none
+		sourceColumn: Job ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Job Title'
+		dataType: string
+		lineageTag: 45a1f7cf-6fae-56e2-9cf6-ecc9111ec552
+		summarizeBy: none
+		sourceColumn: Job Title
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Job field assigned by the pipeline (Data & Analytics, Engineering, Sales ...).
+	column Field
+		dataType: string
+		lineageTag: e73a02d2-6f54-5293-9ec4-7496a787fa0f
+		summarizeBy: none
+		sourceColumn: Field
+
+		annotation SummarizationSetBy = Automatic
+
+	column Seniority
+		dataType: string
+		lineageTag: c4af3f4f-1dae-5800-ac97-ec56e8295771
+		summarizeBy: none
+		sourceColumn: Seniority
+		sortByColumn: 'Seniority Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Job Link'
+		dataType: string
+		lineageTag: b5c5c536-72d8-5a7d-9f82-e4c49921d336
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Job Link
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employer Key'
+		dataType: int64
+		isHidden
+		lineageTag: 007037de-b080-55c2-95fc-362d2fba4c51
+		summarizeBy: none
+		sourceColumn: Employer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Location Key'
+		dataType: int64
+		isHidden
+		lineageTag: 365ead0c-f566-585f-8e66-6b0333d869ac
+		summarizeBy: none
+		sourceColumn: Location Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		lineageTag: 2047763e-e0d1-5ba6-ad85-d29aeb6db1ed
+		summarizeBy: none
+		sourceColumn: Date Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posted At'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: ab724eff-8010-5bbe-a03a-63d03f928c7d
+		summarizeBy: none
+		sourceColumn: Posted At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posted Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 810311b3-933b-5948-8e17-861fa532f36d
+		summarizeBy: none
+		sourceColumn: Posted Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Exact date = the site gave a day; Month only = the site only said '2 months ago'.
+	column 'Date Precision'
+		dataType: string
+		lineageTag: a6286f15-ff16-58db-bfcc-9ae1293bd93c
+		summarizeBy: none
+		sourceColumn: Date Precision
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Last Seen At'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: e8dd6780-fe1b-53e2-a88b-959b37ec358f
+		summarizeBy: none
+		sourceColumn: Last Seen At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skills Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 37869e00-611a-53ac-b044-a5ee250f573e
+		summarizeBy: none
+		sourceColumn: Skills Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skills Band'
+		dataType: string
+		lineageTag: 45d6cb16-84eb-5c8d-8938-87d9b6f480ad
+		summarizeBy: none
+		sourceColumn: Skills Band
+		sortByColumn: 'Skills Band Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skills Band Order'
+		dataType: int64
+		isHidden
+		lineageTag: cd57f582-c7eb-5beb-b0dc-739a90ea063d
+		summarizeBy: none
+		sourceColumn: Skills Band Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 7c7d56ff-db60-5d84-9f7d-877f60ffc279
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Tech'
+		dataType: boolean
+		isHidden
+		lineageTag: 2b567f20-e809-53b5-851c-4d5cce8b50b7
+		summarizeBy: none
+		sourceColumn: Is Tech
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Tech & Data = data / software / IT roles (the project focus). Other Fields = everything else.
+	column Segment
+		dataType: string
+		lineageTag: d5fb52c6-29bc-5e54-b565-d777d77d940d
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Seniority Order'
+		dataType: int64
+		isHidden
+		lineageTag: 1d543359-a1ac-595e-b33f-8d03feb71410
+		summarizeBy: none
+		sourceColumn: Seniority Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Jobs = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = Source{[Schema = "gold", Item = "fact_jobs"]}[Data],
+				    Selected = Table.SelectColumns(Raw, {"job_id", "title", "field", "seniority", "link", "company_key", "location_key", "date_key", "posted_at", "posted_precision", "last_seen_at", "skills_count", "source", "is_tech"}, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Selected, {{"job_id", type text}, {"title", type text}, {"field", type text}, {"seniority", type text}, {"link", type text}, {"company_key", Int64.Type}, {"location_key", Int64.Type}, {"date_key", Int64.Type}, {"posted_at", type datetime}, {"posted_precision", type text}, {"last_seen_at", type datetime}, {"skills_count", Int64.Type}, {"source", type text}, {"is_tech", type logical}}),
+				    Cleaned = Table.TransformColumns(Typed, {{"field", each if _ = null or _ = "" then "Other" else _, type text}, {"seniority", each if _ = null or _ = "" then "Unspecified" else _, type text}, {"source", each if _ = null or _ = "" then "Unknown" else Text.Proper(_), type text}, {"posted_precision", each if _ = "day" then "Exact date" else if _ = "month" then "Month only (approx.)" else "Unknown", type text}, {"skills_count", each if _ = null then 0 else _, Int64.Type}, {"is_tech", each _ = true, type logical}}),
+				    WithPostedDate = Table.AddColumn(Cleaned, "posted_date", each if [posted_at] = null then null else Date.From([posted_at]), type date),
+				    WithSegment = Table.AddColumn(WithPostedDate, "segment", each if [is_tech] then "Tech & Data" else "Other Fields", type text),
+				    WithSeniorityOrder = Table.AddColumn(WithSegment, "seniority_order", each if [seniority] = "Junior" then 1 else if [seniority] = "Mid" then 2 else if [seniority] = "Senior" then 3 else if [seniority] = "Supervisor" then 4 else if [seniority] = "Manager" then 5 else 6, Int64.Type),
+				    WithSkillsBand = Table.AddColumn(WithSeniorityOrder, "skills_band", each if [skills_count] = 0 then "No skills listed" else if [skills_count] <= 3 then "1-3 skills" else if [skills_count] <= 6 then "4-6 skills" else if [skills_count] <= 10 then "7-10 skills" else "11+ skills", type text),
+				    WithSkillsBandOrder = Table.AddColumn(WithSkillsBand, "skills_band_order", each if [skills_count] = 0 then 0 else if [skills_count] <= 3 then 1 else if [skills_count] <= 6 then 2 else if [skills_count] <= 10 then 3 else 4, Int64.Type),
+				    Renamed = Table.RenameColumns(WithSkillsBandOrder, {{"job_id", "Job ID"}, {"title", "Job Title"}, {"field", "Field"}, {"seniority", "Seniority"}, {"link", "Job Link"}, {"company_key", "Employer Key"}, {"location_key", "Location Key"}, {"date_key", "Date Key"}, {"posted_at", "Posted At"}, {"posted_precision", "Date Precision"}, {"last_seen_at", "Last Seen At"}, {"skills_count", "Skills Count"}, {"source", "Source"}, {"is_tech", "Is Tech"}, {"posted_date", "Posted Date"}, {"segment", "Segment"}, {"seniority_order", "Seniority Order"}, {"skills_band", "Skills Band"}, {"skills_band_order", "Skills Band Order"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

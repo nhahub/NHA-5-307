@@ -1,0 +1,56 @@
+/// Hiring companies (gold.dim_company).
+table Employers
+	lineageTag: 1a298248-ca10-585f-bd60-efacbe5d332c
+
+	column 'Employer Key'
+		dataType: int64
+		isHidden
+		lineageTag: 00334199-22c8-52d9-b1dd-e0a53ea951d9
+		summarizeBy: none
+		sourceColumn: Employer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Employer
+		dataType: string
+		lineageTag: 09d9b0a2-da3e-5728-bdaf-57133d8023ef
+		summarizeBy: none
+		sourceColumn: Employer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Confidential'
+		dataType: boolean
+		isHidden
+		lineageTag: e6089d45-7a6f-5d43-a00b-6ae7a6a15704
+		summarizeBy: none
+		sourceColumn: Is Confidential
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Named employer / Confidential (hidden employer) / Not disclosed (N/A). Rankings use named employers only.
+	column 'Employer Type'
+		dataType: string
+		lineageTag: 84507614-a8ce-5b0e-b72d-6971fb414f2d
+		summarizeBy: none
+		sourceColumn: Employer Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Employers = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = Source{[Schema = "gold", Item = "dim_company"]}[Data],
+				    Selected = Table.SelectColumns(Raw, {"company_key", "company_name", "is_confidential"}, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Selected, {{"company_key", Int64.Type}, {"company_name", type text}, {"is_confidential", type logical}}),
+				    Cleaned = Table.TransformColumns(Typed, {{"is_confidential", each _ = true, type logical}}),
+				    WithType = Table.AddColumn(Cleaned, "employer_type", each if [is_confidential] then "Confidential" else if List.Contains({"", "n/a", "na", "unknown", "none", "null", "-", "not specified", "not disclosed", "confidential"}, Text.Lower(Text.Trim([company_name] ?? ""))) then "Not disclosed" else "Named employer", type text),
+				    Labelled = Table.TransformColumns(WithType, {{"company_name", each if _ = null or List.Contains({"", "n/a", "na", "unknown", "none", "null", "-", "not specified"}, Text.Lower(Text.Trim(_))) then "Not disclosed" else _, type text}}),
+				    Renamed = Table.RenameColumns(Labelled, {{"company_key", "Employer Key"}, {"company_name", "Employer"}, {"is_confidential", "Is Confidential"}, {"employer_type", "Employer Type"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,67 @@
+/// Skills mentioned in job postings (gold.dim_skill).
+table Skills
+	lineageTag: 674f541e-096d-5734-8c54-278e5e61b3f6
+
+	column 'Skill Key'
+		dataType: int64
+		isHidden
+		lineageTag: cba7f821-78f4-5c4f-99de-0846156a9d7a
+		summarizeBy: none
+		sourceColumn: Skill Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Skill
+		dataType: string
+		lineageTag: b773d3c0-9f25-5995-869c-5ccee3e50b09
+		summarizeBy: none
+		sourceColumn: Skill
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Keyword-based grouping done in Power Query (Programming, Data & AI, Cloud, Soft Skills ...).
+	column 'Skill Category'
+		dataType: string
+		lineageTag: d9fd78ee-e18a-5a9e-9e28-849e2b3c3c3d
+		summarizeBy: none
+		sourceColumn: Skill Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Skills = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = Source{[Schema = "gold", Item = "dim_skill"]}[Data],
+				    Categorize = (s as nullable text) as text =>
+				        let
+				            l = Text.Lower(s ?? ""),
+				            tokens = List.Select(Text.SplitAny(l, " /-_.,()&+#:"), each _ <> ""),
+				            hasToken = (kw as list) as logical => List.ContainsAny(tokens, kw),
+				            hasText = (kw as list) as logical => List.AnyTrue(List.Transform(kw, each Text.Contains(l, _))),
+				            isExact = (kw as list) as logical => List.Contains(kw, l),
+				            result =
+				                if hasText({"communication", "leadership", "problem solving", "negotiat", "teamwork", "time management", "presentation", "attention to detail", "interpersonal", "critical thinking", "adaptab", "multitask", "analytical", "collaboration", "organizational", "decision making", "self-motivat", "work under pressure"}) or hasToken({"english", "arabic", "creativity"}) then "Soft Skills"
+				                else if hasText({"pharma", "medical", "clinical", "hospital", "health", "nursing", "patient", "dental", "laborator"}) then "Healthcare & Pharma"
+				                else if hasText({"sql", "oracle", "database", "postgres", "mongodb", "redis", "dynamodb", "cassandra", "elasticsearch", "ssis", "ssrs", "ssas"}) then "Databases & SQL"
+				                else if hasText({"machine learning", "deep learning", "data science", "data analy", "data engineer", "data model", "data warehouse", "data visual", "data mining", "big data", "tensorflow", "pytorch", "scikit", "nlp", "power bi", "tableau", "looker", "business intelligence", "databricks", "snowflake", "spark", "kafka", "etl", "statistic", "analytics", "reporting", "llm", "generative"}) or hasToken({"ai", "bi", "ml", "dax", "hadoop", "airflow", "dbt", "pandas", "numpy"}) or isExact({"analysis", "data"}) then "Data, AI & BI"
+				                else if hasText({"azure", "aws", "gcp", "cloud", "devops", "docker", "kubernetes", "terraform", "jenkins", "ansible", "linux", "microservice"}) or hasToken({"git", "github", "gitlab", "ci", "cd", "sre"}) then "Cloud & DevOps"
+				                else if hasText({"python", "java", "typescript", "react", "angular", "vue", "node", "spring", "django", "flask", "laravel", "php", "html", "css", "kotlin", "swift", "flutter", "software", "programming", "full stack", "backend", "frontend", "restful", "oop", "sdlc", "selenium", "agile", "scrum", "jira", "testing", "test automation", "web development", "mobile development", "jquery", "cypress", "postman", "scala", "mvvm", "mvc", "nestjs", "wordpress", "saas", "application support", "bug tracking"}) or hasToken({"c", "net", "go", "rust", "ruby", "qa", "ui", "ux", "api", "apis", "ios", "android", "uat"}) or isExact({"architecture"}) then "Programming & Software"
+				                else if hasText({"network", "cyber", "security", "system admin", "help desk", "it support", "technical support", "troubleshoot", "ccna", "ccnp", "firewall", "telecom", "infrastructure", "windows", "vmware", "computer", "active directory", "itil", "mcsa", "virtualization", "hardware", "cisco", "system integration", "configuration"}) or hasToken({"it", "lan", "wan", "vpn"}) then "IT & Infrastructure"
+				                else if hasText({"autocad", "revit", "mechanical", "electrical", "civil", "plc", "scada", "mechatronic", "construction", "maintenance", "boq", "tender", "hvac", "safety", "quality control", "quality assurance", "installation", "structural", "engineering", "manufactur", "production", "industrial", "shop drawing", "electronics", "chemi", "firefighting", "fire alarm", "cctv", "knx", "lighting", "home automation", "control systems", "power systems", "oil", "quantity surveying", "contracting", "agricultur"}) or hasToken({"mep", "bim", "cad", "iso"}) or isExact({"automation", "power"}) then "Engineering & Technical"
+				                else if hasText({"sales", "marketing", "seo", "social media", "b2b", "b2c", "lead generation", "business development", "customer", "crm", "account management", "commerce", "advertis", "brand", "content", "copywriting", "market research", "market analysis", "retail", "merchandis", "call center", "outbound", "chat support", "client", "public relations", "relationship", "pricing", "fmcg", "distribution", "real estate", "hospitality", "tourism"}) or hasToken({"sem", "pr"}) then "Sales, Marketing & Customer"
+				                else if hasText({"finance", "financial", "accounting", "accounts", "audit", "tax", "budget", "procurement", "purchasing", "supply chain", "logistics", "inventory", "warehouse", "erp", "sap", "odoo", "project management", "project coordination", "risk", "human resources", "recruit", "talent acquisition", "interviewing", "payroll", "administration", "business analysis", "excel", "office", "management", "planning", "process improvement", "process optimization", "continuous improvement", "six sigma", "cost", "forecasting", "scheduling", "primavera", "compliance", "regulatory", "documentation", "data entry", "banking", "fintech", "export", "import", "freight", "sourcing", "spare parts", "coordination", "root cause", "pmp"}) or hasToken({"cfa", "cma", "mba", "hr", "kpi", "coo"}) then "Business & Operations"
+				                else if hasText({"design", "photoshop", "illustrator", "figma", "video", "animation", "photograph", "adobe", "creative", "canva", "motion graphics", "graphic"}) then "Design & Media"
+				                else "Other"
+				        in
+				            result,
+				    Selected = Table.SelectColumns(Raw, {"skill_key", "skill"}, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Selected, {{"skill_key", Int64.Type}, {"skill", type text}}),
+				    WithCategory = Table.AddColumn(Typed, "skill_category", each Categorize([skill]), type text),
+				    Renamed = Table.RenameColumns(WithCategory, {{"skill_key", "Skill Key"}, {"skill", "Skill"}, {"skill_category", "Skill Category"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

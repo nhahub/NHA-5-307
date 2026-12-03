@@ -1,0 +1,10 @@
+expression ServerName = "LENOVO" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0482a3c0-d816-5e59-a2f0-fe29535f3141
+
+	annotation PBI_ResultType = Text
+
+expression DatabaseName = "JobMarketDW" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 78a7448a-cb19-5ec1-b481-41a3370d0e90
+
+	annotation PBI_ResultType = Text
+

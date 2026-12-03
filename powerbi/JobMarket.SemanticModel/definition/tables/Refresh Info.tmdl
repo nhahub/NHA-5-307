@@ -1,0 +1,24 @@
+/// One row stamped with the time of the last Power BI refresh.
+table 'Refresh Info'
+	isHidden
+	lineageTag: 0b1455e0-95a9-552a-8c80-fb8a134291db
+
+	column 'Refreshed At'
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: a8b88bfd-1f1f-5747-8b94-753e613224e6
+		summarizeBy: none
+		sourceColumn: Refreshed At
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Refresh Info' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Refreshed At" = datetime], {{DateTime.LocalNow()}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

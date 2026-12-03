@@ -1,0 +1,159 @@
+/// One row per stage of every update.cmd run (gold.pipeline_run_stage): time, CPU, memory, threads.
+table 'Pipeline Runs'
+	lineageTag: 7401e6cf-52eb-59a3-9f6a-939e70262ec7
+
+	column 'Run ID'
+		dataType: string
+		isHidden
+		lineageTag: a1df223c-b03d-5cae-978f-0e1e71509f37
+		summarizeBy: none
+		sourceColumn: Run ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Run Started'
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 19598b80-86d7-5dbe-b6db-c25be9b50acd
+		summarizeBy: none
+		sourceColumn: Run Started
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stage Order'
+		dataType: int64
+		isHidden
+		lineageTag: 9b8e30b0-1ae3-515d-8658-de8fcfb269d6
+		summarizeBy: none
+		sourceColumn: Stage Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stage
+		dataType: string
+		lineageTag: daae1dbc-a78b-5bd3-a216-cf2315499f1d
+		summarizeBy: none
+		sourceColumn: Stage
+		sortByColumn: 'Stage Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// scrape / load / transform
+	column Kind
+		dataType: string
+		lineageTag: f04a043c-b69b-5cd7-a5b5-5405f0c87283
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 223c956f-31ea-5d51-a3c1-eca0b2922f1b
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Seconds
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 090a32d4-5321-5a73-ad43-c55ba126381d
+		summarizeBy: none
+		sourceColumn: Seconds
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CPU Avg %'
+		dataType: double
+		formatString: 0.0
+		lineageTag: c2a1c3c6-aa81-5f71-8f03-06cac6602378
+		summarizeBy: none
+		sourceColumn: CPU Avg %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CPU Peak %'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 2061edad-1e00-5e91-b4e0-d76a97d18a2c
+		summarizeBy: none
+		sourceColumn: CPU Peak %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Peak RAM MB'
+		dataType: double
+		formatString: #,0
+		lineageTag: 31c1bdef-8aba-5360-b685-b7312fb281af
+		summarizeBy: none
+		sourceColumn: Peak RAM MB
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Peak Threads'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f57b96e-d1bc-5639-a644-7f99cdeb6a23
+		summarizeBy: none
+		sourceColumn: Peak Threads
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Rows Out'
+		dataType: int64
+		formatString: #,0
+		lineageTag: a9f70364-c9a4-56b4-aa0b-6a27c7e30db0
+		summarizeBy: none
+		sourceColumn: Rows Out
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Logical Cores'
+		dataType: int64
+		formatString: 0
+		lineageTag: 51bb3ad2-4215-5b55-99a8-c4e2b2dce0b2
+		summarizeBy: none
+		sourceColumn: Logical Cores
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RAM Total MB'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2f1c646f-c4db-51aa-9a16-3338b150adfd
+		summarizeBy: none
+		sourceColumn: RAM Total MB
+
+		annotation SummarizationSetBy = Automatic
+
+	column OS
+		dataType: string
+		lineageTag: cc3c8205-9db1-55b5-8af7-7941c7974384
+		summarizeBy: none
+		sourceColumn: OS
+
+		annotation SummarizationSetBy = Automatic
+
+	column Python
+		dataType: string
+		lineageTag: f4156845-3f6e-5125-8bb1-33dad623cddf
+		summarizeBy: none
+		sourceColumn: Python
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Pipeline Runs' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = try Source{[Schema = "gold", Item = "pipeline_run_stage"]}[Data] otherwise #table(type table [run_id = text, run_started = datetime, stage_order = number, stage = text, kind = text, status = text, seconds = number, cpu_avg_pct = number, cpu_peak_pct = number, peak_ram_mb = number, peak_threads = number, rows_out = number, logical_cores = number, ram_total_mb = number, os_name = text, python_ver = text], {}),
+				    Selected = Table.SelectColumns(Raw, {"run_id", "run_started", "stage_order", "stage", "kind", "status", "seconds", "cpu_avg_pct", "cpu_peak_pct", "peak_ram_mb", "peak_threads", "rows_out", "logical_cores", "ram_total_mb", "os_name", "python_ver"}, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Selected, {{"run_id", type text}, {"run_started", type datetime}, {"stage_order", Int64.Type}, {"stage", type text}, {"kind", type text}, {"status", type text}, {"seconds", type number}, {"cpu_avg_pct", type number}, {"cpu_peak_pct", type number}, {"peak_ram_mb", type number}, {"peak_threads", Int64.Type}, {"rows_out", Int64.Type}, {"logical_cores", Int64.Type}, {"ram_total_mb", Int64.Type}, {"os_name", type text}, {"python_ver", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"run_id", "Run ID"}, {"run_started", "Run Started"}, {"stage_order", "Stage Order"}, {"stage", "Stage"}, {"kind", "Kind"}, {"status", "Status"}, {"seconds", "Seconds"}, {"cpu_avg_pct", "CPU Avg %"}, {"cpu_peak_pct", "CPU Peak %"}, {"peak_ram_mb", "Peak RAM MB"}, {"peak_threads", "Peak Threads"}, {"rows_out", "Rows Out"}, {"logical_cores", "Logical Cores"}, {"ram_total_mb", "RAM Total MB"}, {"os_name", "OS"}, {"python_ver", "Python"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

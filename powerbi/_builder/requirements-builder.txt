@@ -1,0 +1,5 @@
+# only needed to regenerate / validate the Power BI report (the pipeline itself does not need these)
+pillow
+numpy
+jsonschema
+referencing

@@ -1,0 +1,37 @@
+/// Bridge between jobs and skills (gold.fact_job_skills).
+table 'Job Skills'
+	isHidden
+	lineageTag: 91964a9c-7134-5ea7-a4f2-2d6b46849ee4
+
+	column 'Job ID'
+		dataType: string
+		isHidden
+		lineageTag: 78140f85-e717-5816-bab3-5cbaa0e066b1
+		summarizeBy: none
+		sourceColumn: Job ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skill Key'
+		dataType: int64
+		isHidden
+		lineageTag: f1b14888-9f79-53af-a845-9d04fff14cd8
+		summarizeBy: none
+		sourceColumn: Skill Key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Job Skills' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName, [CreateNavigationProperties = false]),
+				    Raw = Source{[Schema = "gold", Item = "fact_job_skills"]}[Data],
+				    Selected = Table.SelectColumns(Raw, {"job_id", "skill_key"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"job_id", type text}, {"skill_key", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"job_id", "Job ID"}, {"skill_key", "Skill Key"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,574 @@
+/// All report measures live here.
+table _Measures
+	lineageTag: 91691aa8-16f6-596d-8ad6-42c84d817f6d
+
+	/// Number of job postings in the current selection.
+	measure 'Total Jobs' = COUNTROWS(Jobs)
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 54a74e24-e6c8-5a7d-afb5-bfcb3db160b6
+
+	/// Data / software / IT postings (Is Tech = true).
+	measure 'Tech Jobs' = CALCULATE([Total Jobs], Jobs[Is Tech] = TRUE())
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 6ba62720-920c-5242-8945-d25c83869dfe
+
+	measure 'Other Jobs' = [Total Jobs] - [Tech Jobs]
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 65f1e759-1c09-5a70-a4d6-3897d123c040
+
+	/// Tech & Data postings as a share of all postings.
+	measure 'Tech Share' = DIVIDE(COALESCE([Tech Jobs], 0), [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: fc330266-ead2-52c4-8d5d-a12525bac854
+
+	/// Postings by employers that disclose their name (no Confidential / N/A).
+	measure 'Named Employer Jobs' = CALCULATE([Total Jobs], Employers[Employer Type] = "Named employer")
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: f31441b1-de04-5240-82fb-db533718ee9a
+
+	/// Distinct named employers with at least one posting.
+	measure 'Hiring Employers' = CALCULATE(DISTINCTCOUNT(Jobs[Employer Key]), Employers[Employer Type] = "Named employer")
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 1b346e31-8a75-557d-bbdd-86fedfafa169
+
+	measure 'Tech Employers' = CALCULATE([Hiring Employers], Jobs[Is Tech] = TRUE())
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 41adb918-ab1b-5949-a7d0-695fbd654818
+
+	measure 'Avg Jobs per Employer' = DIVIDE([Named Employer Jobs], [Hiring Employers])
+		formatString: 0.0
+		displayFolder: 1 Volume
+		lineageTag: 66ffce21-0f8a-5fcc-8404-e25e48de8690
+
+	/// Egyptian governorates with at least one posting (Unknown and Remote excluded).
+	measure 'Governorates Covered' =
+			COUNTROWS(
+			    FILTER(
+			        CALCULATETABLE(VALUES(Locations[Region]), Locations[Country] = "Egypt"),
+			        NOT(Locations[Region] IN {"Unknown", "Remote"}) && [Total Jobs] > 0
+			    )
+			)
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 0c358c97-c646-5a25-8c0b-ac4f8af807be
+
+	measure 'Fields Covered' = DISTINCTCOUNT(Jobs[Field])
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 841ddb77-8744-5546-82b2-4f5d9ff6cc26
+
+	measure 'Sources Active' = DISTINCTCOUNT(Jobs[Source])
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 6e9c67c9-9039-53d1-a058-4d72c83722d1
+
+	/// Share of the jobs in the current selection.
+	measure 'Share of Jobs' = DIVIDE([Total Jobs], CALCULATE([Total Jobs], ALLSELECTED()))
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: f0cad4a5-ae09-52fd-bc6c-37ecaf92b5b1
+
+	measure 'Egypt Jobs' = CALCULATE([Total Jobs], Locations[Country] = "Egypt")
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: a2960ed5-2a36-5d79-b553-1f683701e45a
+
+	measure 'Remote Jobs' = CALCULATE([Total Jobs], Locations[Region] = "Remote")
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 39c3b1d7-e2c5-5d15-8f5a-7551ca544c0f
+
+	/// Tech & Data postings as a share of ALL postings (ignores a Segment filter, so it also works on the Tech page).
+	measure 'Tech Share of Market' = DIVIDE([Tech Jobs], CALCULATE([Total Jobs], REMOVEFILTERS(Jobs[Segment])))
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: 84b6985a-e67b-55b8-85c8-6adb06d9c8e8
+
+	/// Newest posting date in the warehouse (ignores slicers).
+	measure 'Latest Posted Date' = CALCULATE(MAX(Jobs[Posted Date]), REMOVEFILTERS())
+		formatString: dd mmm yyyy
+		displayFolder: 2 Time
+		lineageTag: 2ffc2be6-a177-53de-be06-4ed96ac5eea0
+
+	/// Day of the newest scrape that is loaded in the warehouse.
+	measure 'Newest Scrape Date' = CALCULATE(MAX(Jobs[Last Seen At]), REMOVEFILTERS())
+		formatString: dd mmm yyyy
+		displayFolder: 2 Time
+		lineageTag: ce1ef242-ca09-5f7d-ab63-49608bfa0694
+
+	/// Time of the last Power BI refresh (stamped by Power Query).
+	measure 'Last Refresh' = MAX('Refresh Info'[Refreshed At])
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: 2 Time
+		lineageTag: fd55023b-a304-5694-87d1-e28c416b7357
+
+	measure 'Last Refresh Label' = IF(ISBLANK([Last Refresh]), "Not refreshed yet", "Report refreshed " & FORMAT([Last Refresh], "dd mmm yyyy, HH:mm"))
+		displayFolder: 2 Time
+		lineageTag: 8a0b52d3-5473-578f-ad81-4a2497e2ad18
+
+	measure 'Data Through Label' = IF(ISBLANK([Latest Posted Date]), "No postings loaded yet", "Postings up to " & FORMAT([Latest Posted Date], "dd mmm yyyy"))
+		displayFolder: 2 Time
+		lineageTag: 67a7f293-88ba-5df4-8bee-c707275a65eb
+
+	/// Postings with an exact date in the 7 days up to the latest posting date (ignores the date slicer).
+	measure 'Jobs Last 7 Days' =
+			VAR anchor = [Latest Posted Date]
+			RETURN
+			    CALCULATE([Total Jobs], REMOVEFILTERS(Calendar), Jobs[Date Precision] = "Exact date", Calendar[Date] > anchor - 7, Calendar[Date] <= anchor)
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: bf4498ad-7af0-5ba6-9de2-7e5de3557a49
+
+	/// Postings with an exact date in the 30 days up to the latest posting date (ignores the date slicer).
+	measure 'Jobs Last 30 Days' =
+			VAR anchor = [Latest Posted Date]
+			RETURN
+			    CALCULATE([Total Jobs], REMOVEFILTERS(Calendar), Jobs[Date Precision] = "Exact date", Calendar[Date] > anchor - 30, Calendar[Date] <= anchor)
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: 238e74cb-3646-531b-9656-88f5ebeb86c7
+
+	measure 'Tech Jobs Last 30 Days' = CALCULATE([Jobs Last 30 Days], Jobs[Is Tech] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: fd7943fd-fa10-54a9-877b-87e43b3865c9
+
+	measure 'Avg Daily Postings (30D)' = DIVIDE([Jobs Last 30 Days], 30)
+		formatString: 0.0
+		displayFolder: 2 Time
+		lineageTag: 5115ed5f-fb38-57ab-8007-befa2dbe46a2
+
+	measure 'Jobs Latest Day' =
+			VAR anchor = [Latest Posted Date]
+			RETURN
+			    CALCULATE([Total Jobs], REMOVEFILTERS(Calendar), Jobs[Date Precision] = "Exact date", Calendar[Date] = anchor)
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: 411975bb-0012-5753-8cdb-4669daa986ba
+
+	/// Postings that carry an exact posting date (month-only dates are excluded). Use it on week / weekday axes.
+	measure 'Exact Date Jobs' = CALCULATE([Total Jobs], Jobs[Date Precision] = "Exact date")
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: 8d368c6f-ffc3-5aba-bf1b-e020e9e0c617
+
+	/// Postings per month for the last 12 months (use on a month axis; older months stay blank so the axis is not squashed by stale postings).
+	measure 'Monthly Jobs' =
+			VAR anchor = [Latest Posted Date]
+			VAR firstMonth = EDATE(DATE(YEAR(anchor), MONTH(anchor), 1), -11)
+			RETURN
+			    IF(MIN(Calendar[Month Start]) >= firstMonth, [Total Jobs])
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: 23c2d4aa-b84e-50c1-bd38-d46f005ed74a
+
+	/// Exact-date postings per week for the last 13 weeks (use on a week axis).
+	measure 'Weekly Jobs' =
+			VAR anchor = [Latest Posted Date]
+			VAR thisWeek = anchor - WEEKDAY(anchor, 2) + 1
+			VAR firstWeek = thisWeek - 7 * 12
+			RETURN
+			    IF(MIN(Calendar[Week Start]) >= firstWeek, [Exact Date Jobs])
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: 7999cc7c-a84e-5c18-8a89-8f908916aa78
+
+	/// Exact-date postings per day for the last 60 days (use on a daily axis).
+	measure 'Daily Jobs' =
+			IF(
+			    MAX(Calendar[Days Ago]) <= 59,
+			    CALCULATE([Total Jobs], Jobs[Date Precision] = "Exact date")
+			)
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: d3587132-561b-5e1b-99c1-5ac484829718
+
+	/// 7-day moving average of the daily postings.
+	measure 'Daily Jobs 7D Avg' =
+			VAR lastDay = MAX(Calendar[Date])
+			VAR inWindow = MAX(Calendar[Days Ago]) <= 59
+			RETURN
+			    IF(
+			        inWindow,
+			        DIVIDE(CALCULATE([Total Jobs], Jobs[Date Precision] = "Exact date", DATESINPERIOD(Calendar[Date], lastDay, -7, DAY)), 7)
+			    )
+		formatString: 0.0
+		displayFolder: 2 Time
+		lineageTag: db9028ce-c16c-5879-b26d-83fc688d28c8
+
+	/// Postings still seen by a scrape in the 7 days before the newest scrape.
+	measure 'Active Listings' =
+			VAR newest = [Newest Scrape Date]
+			RETURN
+			    CALCULATE([Total Jobs], Jobs[Last Seen At] >= newest - 7)
+		formatString: #,0
+		displayFolder: 2 Time
+		lineageTag: 5191d8aa-701e-5794-bfdf-94b9c381b65b
+
+	measure 'Last Seen' = MAX(Jobs[Last Seen At])
+		formatString: dd mmm yyyy
+		displayFolder: 2 Time
+		lineageTag: 5fed9e75-8afe-51a7-8152-65f9911bdaee
+
+	measure 'Skills Tracked' = DISTINCTCOUNT('Job Skills'[Skill Key])
+		formatString: #,0
+		displayFolder: 3 Skills
+		lineageTag: 83b529d7-d893-50a4-80f7-60769a82f70b
+
+	/// Number of (job, skill) pairs. For one skill this is the number of jobs that ask for it.
+	measure 'Skill Mentions' = COUNTROWS('Job Skills')
+		formatString: #,0
+		displayFolder: 3 Skills
+		lineageTag: 0940daad-1fe2-5247-9c48-00c4f2e66240
+
+	measure 'Tech Skill Mentions' = CALCULATE([Skill Mentions], Jobs[Is Tech] = TRUE())
+		formatString: #,0
+		displayFolder: 3 Skills
+		lineageTag: dc686fd4-0075-5a28-9391-9c452e6d0811
+
+	/// Postings that list at least one skill (Wuzzuf, Jooble and Bayt provide skills).
+	measure 'Jobs With Skills' = CALCULATE([Total Jobs], Jobs[Skills Count] > 0)
+		formatString: #,0
+		displayFolder: 3 Skills
+		lineageTag: be725822-0671-5fc0-9a89-1073477f53a4
+
+	/// Share of postings with a skills list.
+	measure 'Skills Coverage' = DIVIDE([Jobs With Skills], [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 3 Skills
+		lineageTag: abed9fc7-6e20-5f32-b05e-426bc4a25ed5
+
+	/// Average number of skills on postings that list skills.
+	measure 'Avg Skills per Job' = DIVIDE([Skill Mentions], [Jobs With Skills])
+		formatString: 0.0
+		displayFolder: 3 Skills
+		lineageTag: 17647d0e-5eaa-5c56-b7b1-f67f9692cbf1
+
+	/// Per skill: share of skill-listing jobs that ask for it.
+	measure 'Skill Demand %' = DIVIDE([Skill Mentions], CALCULATE([Jobs With Skills], REMOVEFILTERS(Skills)))
+		formatString: 0.0%
+		displayFolder: 3 Skills
+		lineageTag: bfcb7e18-1987-5960-b004-efceba814372
+
+	measure 'Skill Rank' = IF([Skill Mentions] > 0, RANKX(ALLSELECTED(Skills[Skill]), [Skill Mentions], , DESC, Skip))
+		formatString: 0
+		isHidden
+		displayFolder: 6 Rankings and map
+		lineageTag: 76ac7e7b-bee7-5378-bd8c-79f520f259b2
+
+	/// Skill mentions for the 15 most requested skills in the current selection.
+	measure 'Top 15 Skills' = IF([Skill Rank] <= 15, [Skill Mentions])
+		formatString: #,0
+		displayFolder: 6 Rankings and map
+		lineageTag: 431eb97a-9c1a-5b0b-8ca6-fd0c16d149d3
+
+	measure 'Employer Rank' = IF([Named Employer Jobs] > 0, RANKX(ALLSELECTED(Employers[Employer]), [Named Employer Jobs], , DESC, Skip))
+		formatString: 0
+		isHidden
+		displayFolder: 6 Rankings and map
+		lineageTag: 8b6ec80c-3a89-5097-8927-8dcbef43a033
+
+	/// Postings of the 15 most active named employers.
+	measure 'Top 15 Employers' = IF([Employer Rank] <= 15, [Named Employer Jobs])
+		formatString: #,0
+		displayFolder: 6 Rankings and map
+		lineageTag: bd367d16-5b2e-5ed6-9fa4-19310b3a32db
+
+	measure 'Region Rank' =
+			IF(
+			    [Total Jobs] > 0,
+			    RANKX(FILTER(ALLSELECTED(Locations[Region]), NOT(Locations[Region] IN {"Unknown", "Remote"})), [Total Jobs], , DESC, Skip)
+			)
+		formatString: 0
+		isHidden
+		displayFolder: 6 Rankings and map
+		lineageTag: 88b39f40-b990-572b-88b8-01628dcb3bb8
+
+	/// Postings of the 12 busiest regions (Unknown and Remote excluded).
+	measure 'Top 12 Regions' =
+			VAR r = SELECTEDVALUE(Locations[Region], "")
+			RETURN
+			    IF(NOT(r IN {"Unknown", "Remote"}) && [Region Rank] <= 12, [Total Jobs])
+		formatString: #,0
+		displayFolder: 6 Rankings and map
+		lineageTag: 76f8eef3-263d-59fb-aed5-47e7714e2177
+
+	measure 'Map Latitude' = AVERAGE(Locations[Latitude])
+		formatString: 0.00
+		isHidden
+		displayFolder: 6 Rankings and map
+		lineageTag: 137e3a19-64f0-593b-a848-00e246b9cccc
+
+	measure 'Map Longitude' = AVERAGE(Locations[Longitude])
+		formatString: 0.00
+		isHidden
+		displayFolder: 6 Rankings and map
+		lineageTag: 30edbd16-2ee0-5000-89a3-94cad1f3a59b
+
+	/// Square root of the postings, so small governorates stay visible next to Cairo on the bubble map.
+	measure 'Bubble Size' = IF([Total Jobs] > 0, SQRT([Total Jobs]))
+		formatString: 0.0
+		isHidden
+		displayFolder: 6 Rankings and map
+		lineageTag: b56be9d9-a44b-54af-8960-28be0931468f
+
+	/// Share of named-employer postings that belong to the 15 most active employers.
+	measure 'Top 15 Employers Share' =
+			VAR topEmployers = TOPN(15, ALLSELECTED(Employers[Employer]), [Named Employer Jobs], DESC)
+			RETURN
+			    DIVIDE(SUMX(topEmployers, [Named Employer Jobs]), [Named Employer Jobs])
+		formatString: 0.0%
+		displayFolder: 6 Rankings and map
+		lineageTag: 027375c3-33d6-5b1b-a378-8c9767c1b125
+
+	/// Postings that state a seniority level.
+	measure 'Jobs With Seniority' = CALCULATE([Total Jobs], Jobs[Seniority] <> "Unspecified")
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 142bd634-88d1-5d21-815f-4f205bd99f82
+
+	measure '% Seniority Stated' = DIVIDE([Jobs With Seniority], [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 4 Health
+		lineageTag: 1ef61666-ea6c-5012-b6d3-d0f3af17a7dc
+
+	measure '% With Posted Date' = DIVIDE(CALCULATE([Total Jobs], NOT(ISBLANK(Jobs[Posted Date]))), [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 4 Health
+		lineageTag: 1d1e4195-5850-5c71-adf3-8172799d5c38
+
+	measure '% Exact Posted Date' = DIVIDE(CALCULATE([Total Jobs], Jobs[Date Precision] = "Exact date"), [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 4 Health
+		lineageTag: e407882f-c77b-5a95-8f69-989f02b9d1b3
+
+	measure '% Named Employer' = DIVIDE([Named Employer Jobs], [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 4 Health
+		lineageTag: d8d00277-3ae7-5eae-ae93-a2e2a62f0009
+
+	measure '% Known Region' = DIVIDE(CALCULATE([Total Jobs], Locations[Region] <> "Unknown"), [Total Jobs])
+		formatString: 0.0%
+		displayFolder: 4 Health
+		lineageTag: f489aa77-032b-5a44-8b6e-0b0351580961
+
+	measure 'Top Field' = MAXX(TOPN(1, ALLSELECTED(Jobs[Field]), [Total Jobs], DESC, Jobs[Field], ASC), Jobs[Field])
+		displayFolder: 5 Insights
+		lineageTag: 7d7c56f6-ff39-5dbf-b09a-d769a64ec7f0
+
+	measure 'Top Region' = MAXX(TOPN(1, FILTER(ALLSELECTED(Locations[Region]), NOT(Locations[Region] IN {"Unknown", "Remote"})), [Total Jobs], DESC, Locations[Region], ASC), Locations[Region])
+		displayFolder: 5 Insights
+		lineageTag: b293f6bb-5c4f-5b79-9497-03424b0d7413
+
+	measure 'Top Employer' = IF([Hiring Employers] = 0, BLANK(), MAXX(TOPN(1, ALLSELECTED(Employers[Employer]), [Named Employer Jobs], DESC, Employers[Employer], ASC), Employers[Employer]))
+		displayFolder: 5 Insights
+		lineageTag: a4b794e3-1e30-54f3-ab2b-fad6dcf8f1fd
+
+	measure 'Top Skill' = IF([Skill Mentions] = 0, BLANK(), MAXX(TOPN(1, ALLSELECTED(Skills[Skill]), [Skill Mentions], DESC, Skills[Skill], ASC), Skills[Skill]))
+		displayFolder: 5 Insights
+		lineageTag: 5f6d7017-0af1-5066-91d8-b8a40510d36d
+
+	measure 'Insight Tech' = IF([Total Jobs] = 0, "No jobs in the current selection", "Tech & Data roles are " & FORMAT([Tech Share], "0.0%") & " of listings (" & FORMAT(COALESCE([Tech Jobs], 0), "#,0") & " of " & FORMAT([Total Jobs], "#,0") & ")")
+		displayFolder: 5 Insights
+		lineageTag: 3c14a284-90d0-55d0-b553-31587d9415ca
+
+	measure 'Insight Tech Market' = IF([Total Jobs] = 0, "No jobs in the current selection", "Tech & Data roles are " & FORMAT([Tech Share of Market], "0.0%") & " of all listings (" & FORMAT(COALESCE([Tech Jobs], 0), "#,0") & " of " & FORMAT(CALCULATE([Total Jobs], REMOVEFILTERS(Jobs[Segment])), "#,0") & ")")
+		displayFolder: 5 Insights
+		lineageTag: 6c61ff51-ac10-51d2-87b3-d6502b057cc2
+
+	measure 'Insight Field' =
+			VAR f = [Top Field]
+			VAR n = CALCULATE([Total Jobs], Jobs[Field] = f)
+			RETURN
+			    IF(ISBLANK(f), "No jobs in the current selection", f & " leads with " & FORMAT(n, "#,0") & " openings (" & FORMAT(DIVIDE(n, [Total Jobs]), "0.0%") & ")")
+		displayFolder: 5 Insights
+		lineageTag: f4325ad4-24e6-5a37-a978-b3ea6c229590
+
+	measure 'Insight Region' =
+			VAR r = [Top Region]
+			VAR n = CALCULATE([Total Jobs], Locations[Region] = r)
+			RETURN
+			    IF(ISBLANK(r), "No located jobs in the current selection", r & " is the hottest market with " & FORMAT(n, "#,0") & " openings (" & FORMAT(DIVIDE(n, [Total Jobs]), "0.0%") & ")")
+		displayFolder: 5 Insights
+		lineageTag: bf67bc94-9951-5e0a-b4bc-5b3bf2f98a4e
+
+	measure 'Insight Employer' =
+			VAR e = [Top Employer]
+			VAR n = CALCULATE([Named Employer Jobs], Employers[Employer] = e)
+			RETURN
+			    IF(ISBLANK(e), "No named employers in the current selection", e & " is hiring the most with " & FORMAT(n, "#,0") & " open roles")
+		displayFolder: 5 Insights
+		lineageTag: 2bfda9e7-2fa0-5b96-b71a-e2a35e5e73d9
+
+	measure 'Insight Skill' =
+			VAR k = [Top Skill]
+			VAR n = CALCULATE([Skill Mentions], Skills[Skill] = k)
+			RETURN
+			    IF(ISBLANK(k), "No skills listed in the current selection", k & " is the most requested skill (" & FORMAT(n, "#,0") & " jobs)")
+		displayFolder: 5 Insights
+		lineageTag: 05312f16-08d1-5a95-81df-c7f374df2993
+
+	measure 'Insight Recent' = IF(ISBLANK([Latest Posted Date]), "No dated postings yet", FORMAT(COALESCE([Jobs Last 7 Days], 0), "#,0") & " postings in the last 7 days, " & FORMAT(COALESCE([Jobs Last 30 Days], 0), "#,0") & " in the last 30 days")
+		displayFolder: 5 Insights
+		lineageTag: 42f61abd-3a12-5dfe-b610-1d9600c499c1
+
+	/// Start time of the newest logged update.
+	measure 'Latest Run Started' = CALCULATE(MAX('Pipeline Runs'[Run Started]), REMOVEFILTERS('Pipeline Runs'))
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: 7 Performance
+		lineageTag: 27bd833d-f3d8-5f63-9340-53e7f28b9de5
+
+	/// Number of updates in the performance log.
+	measure 'Runs Logged' = DISTINCTCOUNT('Pipeline Runs'[Run ID])
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: a598c856-57ad-59cb-b71e-0a5c581f8592
+
+	/// Total seconds of the newest update.
+	measure 'Last Run Seconds' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(SUM('Pipeline Runs'[Seconds]), 'Pipeline Runs'[Run Started] = t)
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: 4444ef44-ad02-5fc5-a310-0fdedfb4883f
+
+	measure 'Last Run Minutes' = DIVIDE([Last Run Seconds], 60)
+		formatString: 0.0
+		displayFolder: 7 Performance
+		lineageTag: ba6a2218-fd97-523a-8679-968c845f612d
+
+	/// Average CPU use (all cores = 100) while the stages of the newest update ran.
+	measure 'Last Run Avg CPU' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(AVERAGE('Pipeline Runs'[CPU Avg %]), 'Pipeline Runs'[Run Started] = t)
+		formatString: 0.0
+		displayFolder: 7 Performance
+		lineageTag: 12d490c4-88cd-55b9-8904-08659a7a952a
+
+	/// Highest memory (MB) used by any stage of the newest update.
+	measure 'Last Run Peak RAM' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(MAX('Pipeline Runs'[Peak RAM MB]), 'Pipeline Runs'[Run Started] = t)
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: e79cb133-c72f-51a3-8e32-3319411b3cf0
+
+	/// Highest number of threads of any stage (the process and its children).
+	measure 'Last Run Peak Threads' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(MAX('Pipeline Runs'[Peak Threads]), 'Pipeline Runs'[Run Started] = t)
+		formatString: 0
+		displayFolder: 7 Performance
+		lineageTag: 2318791b-d3db-53a6-8ae1-f672f1c767ee
+
+	/// Logical CPU cores of the machine that ran the update.
+	measure 'Machine Cores' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(MAX('Pipeline Runs'[Logical Cores]), 'Pipeline Runs'[Run Started] = t)
+		formatString: 0
+		displayFolder: 7 Performance
+		lineageTag: 1c0447ba-5c62-5dc8-82f0-28e47c896421
+
+	measure 'Machine RAM GB' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    DIVIDE(CALCULATE(MAX('Pipeline Runs'[RAM Total MB]), 'Pipeline Runs'[Run Started] = t), 1024)
+		formatString: 0.0
+		displayFolder: 7 Performance
+		lineageTag: 969b4c11-54ff-54ca-9cc1-e8f935514f42
+
+	/// Rows in the warehouse after the newest update.
+	measure 'Jobs Loaded Last Run' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(MAX('Pipeline Runs'[Rows Out]), 'Pipeline Runs'[Run Started] = t)
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: 363dca9b-cb72-5b86-8ae9-605f8ee6e3c5
+
+	/// Average duration of a logged update.
+	measure 'Avg Run Minutes' = DIVIDE(AVERAGEX(VALUES('Pipeline Runs'[Run ID]), CALCULATE(SUM('Pipeline Runs'[Seconds]))), 60)
+		formatString: 0.0
+		displayFolder: 7 Performance
+		lineageTag: 6886b26e-1297-5072-930d-997aeeef3abe
+
+	measure 'Stage Seconds Last Run' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(SUM('Pipeline Runs'[Seconds]), 'Pipeline Runs'[Run Started] = t)
+		formatString: #,0.0
+		displayFolder: 7 Performance
+		lineageTag: 8033c95f-98eb-5e13-9fff-0bf05f802e82
+
+	measure 'Stage CPU Last Run' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(AVERAGE('Pipeline Runs'[CPU Avg %]), 'Pipeline Runs'[Run Started] = t)
+		formatString: 0.0
+		displayFolder: 7 Performance
+		lineageTag: 6e47b915-76fe-519c-9c7b-116eb256c50b
+
+	measure 'Stage RAM Last Run' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(MAX('Pipeline Runs'[Peak RAM MB]), 'Pipeline Runs'[Run Started] = t)
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: 8987062f-7ffa-5b5d-90f2-13813ee27b69
+
+	measure 'Stage Threads Last Run' =
+			VAR t = [Latest Run Started]
+			RETURN
+			    CALCULATE(MAX('Pipeline Runs'[Peak Threads]), 'Pipeline Runs'[Run Started] = t)
+		formatString: 0
+		displayFolder: 7 Performance
+		lineageTag: 23589606-9b0d-5fb6-832c-6253dfc1444e
+
+	/// Seconds of every stage in the current selection (one point per run on the trend chart).
+	measure 'Run Seconds' = SUM('Pipeline Runs'[Seconds])
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: 42fc2e5c-7c3f-5975-873a-1fe492618698
+
+	/// Stages that failed or were stopped.
+	measure 'Failed Stages' = CALCULATE(COUNTROWS('Pipeline Runs'), 'Pipeline Runs'[Status] <> "ok")
+		formatString: #,0
+		displayFolder: 7 Performance
+		lineageTag: 879cde73-c5dd-5541-ae45-af203caa4fef
+
+	measure 'Insight Performance' = IF([Runs Logged] = 0, "No runs logged yet. Run update.cmd once and press Refresh.", "Last update took " & FORMAT([Last Run Minutes], "0.0") & " min on " & FORMAT([Machine Cores], "0") & " cores, peak memory " & FORMAT([Last Run Peak RAM], "#,0") & " MB, up to " & FORMAT([Last Run Peak Threads], "0") & " threads")
+		displayFolder: 7 Performance
+		lineageTag: d54244fe-aded-54f8-8ecc-e4eca13012f4
+
+	measure 'Selection Label' = "Showing " & FORMAT(COALESCE([Total Jobs], 0), "#,0") & " of " & FORMAT(CALCULATE(COUNTROWS(Jobs), REMOVEFILTERS()), "#,0") & " postings"
+		displayFolder: 5 Insights
+		lineageTag: 1a6387ef-5be8-55f8-ae1b-a7bbb9c7f521
+
+	column Value
+		isHidden
+		formatString: 0
+		lineageTag: f91fba27-7b7b-5d60-8892-85e66d40ac41
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = {0}
+
+	annotation PBI_ResultType = Table
+

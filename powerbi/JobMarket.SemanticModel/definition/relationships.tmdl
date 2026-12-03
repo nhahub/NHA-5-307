@@ -1,0 +1,21 @@
+relationship e3f2d3cb-daef-5e52-a445-1a01b098e270
+	fromColumn: Jobs.'Employer Key'
+	toColumn: Employers.'Employer Key'
+
+relationship 4b7741fb-62c0-5d56-9fb6-fb89449bf5bd
+	fromColumn: Jobs.'Location Key'
+	toColumn: Locations.'Location Key'
+
+relationship 65b505ef-0b88-5ee6-a599-20da64eb0e7b
+	fromColumn: Jobs.'Date Key'
+	toColumn: Calendar.'Date Key'
+
+relationship a375a651-dd93-5668-ae26-8ab7184d1aec
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Job Skills'.'Job ID'
+	toColumn: Jobs.'Job ID'
+
+relationship bcdddcbd-cd1c-5b79-9d9e-675246d2decf
+	fromColumn: 'Job Skills'.'Skill Key'
+	toColumn: Skills.'Skill Key'
+

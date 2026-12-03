@@ -1,0 +1,7 @@
+{
+  "_comment": "Files WITHOUT a scraped_at field are stored in the lake under these days (silver turns '13 days ago' into a date counting from that day). The day below is a default: if you know when a file was really scraped, change it. It only applies when a file is loaded for the first time; to re-date a file that is already in the lake run: python src/load_json_to_bronze.py data/<file> --date YYYY-MM-DD --replace   Files that are not listed use the dates inside them, the date in the file name, or the file's modified date.",
+  "wuzzuf_jobs.json": "2026-11-26",
+  "wuzzuf_jobs_1.json": "2026-11-26",
+  "wuzzuf_jobs_2.json": "2026-11-26",
+  "wuzzuf_jobs_database.json": "2026-11-26"
+}

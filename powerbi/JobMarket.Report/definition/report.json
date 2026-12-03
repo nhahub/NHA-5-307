@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU07",
+      "reportVersionAtImport": {
+        "visual": "2.11.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "JobMarketLuxe.json",
+      "reportVersionAtImport": {
+        "visual": "2.11.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "badge_partners.png",
+          "path": "badge_partners.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_aurora.jpg",
+          "path": "bg_aurora.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "bg_cover.jpg",
+          "path": "bg_cover.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "bg_gold.jpg",
+          "path": "bg_gold.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "bg_multicolor.jpg",
+          "path": "bg_multicolor.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "bg_navy.png",
+          "path": "bg_navy.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_solar.jpg",
+          "path": "bg_solar.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "cover_mcit.png",
+          "path": "cover_mcit.png",
+          "type": "Image"
+        },
+        {
+          "name": "cover_rowad.png",
+          "path": "cover_rowad.png",
+          "type": "Image"
+        },
+        {
+          "name": "egypt_map.png",
+          "path": "egypt_map.png",
+          "type": "Image"
+        },
+        {
+          "name": "JobMarketLuxe.json",
+          "path": "JobMarketLuxe.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "src_bayt.png",
+          "path": "src_bayt.png",
+          "type": "Image"
+        },
+        {
+          "name": "src_forasna.png",
+          "path": "src_forasna.png",
+          "type": "Image"
+        },
+        {
+          "name": "src_jooble.png",
+          "path": "src_jooble.png",
+          "type": "Image"
+        },
+        {
+          "name": "src_wuzzuf.png",
+          "path": "src_wuzzuf.png",
+          "type": "Image"
+        },
+        {
+          "name": "tech_airflow.png",
+          "path": "tech_airflow.png",
+          "type": "Image"
+        },
+        {
+          "name": "tech_docker.png",
+          "path": "tech_docker.png",
+          "type": "Image"
+        },
+        {
+          "name": "tech_minio.png",
+          "path": "tech_minio.png",
+          "type": "Image"
+        },
+        {
+          "name": "tech_powerbi.png",
+          "path": "tech_powerbi.png",
+          "type": "Image"
+        },
+        {
+          "name": "tech_python.png",
+          "path": "tech_python.png",
+          "type": "Image"
+        },
+        {
+          "name": "tech_sqlserver.png",
+          "path": "tech_sqlserver.png",
+          "type": "Image"
+        }
+      ]
+    },
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU07",
+          "path": "BaseThemes/CY26SU07.json",
+          "type": "BaseTheme"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}

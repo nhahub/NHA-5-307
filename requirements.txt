@@ -1,0 +1,11 @@
+selenium
+webdriver-manager
+beautifulsoup4
+lxml
+pandas
+pyarrow
+minio
+python-dotenv
+pyodbc
+requests
+psutil

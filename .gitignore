@@ -1,5 +1,12 @@
 .env
-venv312/
+.venv/
 __pycache__/
 *.pyc
-*.bak
+.pytest_cache/
+silver_preview/
+gold_preview/
+
+# scraped data stays local when you use git (the zip you receive already contains the data files)
+data/*.json
+data/*.json.tmp
+!data/ingest_dates.json
