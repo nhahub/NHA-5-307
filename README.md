@@ -6,7 +6,13 @@ medallion architecture on MinIO, and serve a star schema in SQL Server for BI.
 ```
 Wuzzuf / Jooble / Forasna / Bayt --> JSON --> MinIO bronze --> silver (Parquet) --> gold (star schema, Parquet) --> SQL Server (MERGE) --> Power BI
 ```
+## Documentation
 
+<a href="docs/Infographic/job_market_infographic.pdf.pdf">
+  <img src="docs/Infographic/job_market_infographic.png" width="800" alt="Project infographic">
+</a>
+
+- [Updated documentation](docs/updated/)
 ## Team quick start (Windows)
 
 **New machine, three steps** (the Arabic / English walk-through with troubleshooting is in [`START_HERE.md`](START_HERE.md)):
